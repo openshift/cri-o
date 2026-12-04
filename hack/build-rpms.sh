@@ -41,6 +41,11 @@ fi
 sed -i 's|//vault.centos.org/centos/|//archive.kernel.org/centos-vault/centos/|g' /etc/yum.repos.d/CentOS-Sources.repo
 yum-builddep -y "${OS_RPM_SPECFILE}"
 
+# Ensure to use latest golang
+GO_VERSION=$(curl -sSfL "https://go.dev/VERSION?m=text" | head -n1)
+curl -sSfL -o- "https://go.dev/dl/${GO_VERSION}.linux-amd64.tar.gz" | tar xfz - -C /usr/local
+export PATH=/usr/local/go/bin:$PATH
+
 rpmbuild -ba "${OS_RPM_SPECFILE}" \
     --define "_sourcedir ${rpm_tmp_dir}/SOURCES" \
     --define "_specdir ${rpm_tmp_dir}/SOURCES" \
